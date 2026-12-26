@@ -40,8 +40,7 @@ export function Catalog({ catalog, ownedIds, onSelectCard }: Props) {
     <section className="hs-page">
       <h1>Catalog</h1>
       <p className="hs-page-lead">
-        Browse all Selangor spots. Signed-out users can preview; ownership comes from
-        daily draws.
+        Browse all Selangor spots. Cards you have drawn are marked as owned.
       </p>
       <div className="hs-filters">
         <input

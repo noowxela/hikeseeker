@@ -68,14 +68,19 @@ export function Nav({
             </button>
           </>
         ) : (
-          <button
-            type="button"
-            className="hs-btn"
-            onClick={onSignIn}
-            disabled={!firebaseConfigured || signingIn}
-          >
-            {signingIn ? 'Signing in…' : 'Sign in with Google'}
-          </button>
+          <>
+            <span className="hs-nav__user" title="Draws are saved in this browser">
+              Guest
+            </span>
+            <button
+              type="button"
+              className="hs-btn"
+              onClick={onSignIn}
+              disabled={!firebaseConfigured || signingIn}
+            >
+              {signingIn ? 'Signing in…' : 'Sign in with Google'}
+            </button>
+          </>
         )}
       </div>
     </header>
