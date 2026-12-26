@@ -1,0 +1,13 @@
+{
+  "app": "hikeseeker",
+  "defaultPort": 4611,
+  "forbiddenPorts": [],
+  "cwd": ".",
+  "build": ["npm", "run", "build"],
+  "serve": ["npx", "vite", "preview", "--host", "127.0.0.1", "--port", "{port}", "--strictPort"],
+  "basePath": "/",
+  "readyPath": "/",
+  "readyIncludes": "HikeSeeker",
+  "readySelector": ".hs-nav",
+  "env": {}
+}
