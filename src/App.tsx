@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import catalogJson from './data/selangor-hikes.json';
 import type { HikeCard } from './types';
 import { Nav, type Page } from './components/Nav';
 import { HikeDetailModal } from './components/HikeDetailModal';
+import { Toast } from './components/Toast';
 import { Home } from './pages/Home';
 import { Collection } from './pages/Collection';
 import { Catalog } from './pages/Catalog';
@@ -33,8 +34,22 @@ export default function App() {
   const [authError, setAuthError] = useState<string | null>(null);
   const [selectedCard, setSelectedCard] = useState<HikeCard | null>(null);
   const { user, loading, signIn, signOut, firebaseConfigured } = useAuth();
-  const { data, loading: dataLoading, error, ensureTodayDraw } =
+  const { data, loading: dataLoading, error, ensureTodayDraw, mergeStatus } =
     useUserData(user, catalog);
+  const [toast, setToast] = useState<string | null>(null);
+  const showToast = useCallback((message: string) => setToast(message), []);
+  const dismissToast = useCallback(() => setToast(null), []);
+  const lastMerge = useRef(mergeStatus);
+
+  useEffect(() => {
+    if (mergeStatus === lastMerge.current) return;
+    lastMerge.current = mergeStatus;
+    if (mergeStatus === 'merged') {
+      showToast('Your guest collection was synced to your account');
+    } else if (mergeStatus === 'failed') {
+      showToast('Could not sync guest cards yet. They stay saved on this device.');
+    }
+  }, [mergeStatus, showToast]);
 
   const ownedIds = useMemo(() => data?.ownedCardIds ?? [], [data]);
   const bootLoading = loading || dataLoading;
@@ -79,6 +94,7 @@ export default function App() {
             onDraw={ensureTodayDraw}
             firebaseConfigured={firebaseConfigured}
             onSelectCard={setSelectedCard}
+            onToast={showToast}
           />
         )}
         {!bootLoading && page === 'collection' && (
@@ -112,6 +128,7 @@ export default function App() {
         </span>
         <span>HikeSeeker · Selangor trails</span>
       </footer>
+      <Toast message={toast} onDismiss={dismissToast} />
       <HikeDetailModal
         card={selectedCard}
         onClose={() => setSelectedCard(null)}
