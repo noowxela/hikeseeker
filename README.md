@@ -9,7 +9,10 @@ One draw of **3 unique** trail cards per **Asia/Kuala_Lumpur** calendar day. Reo
 - Home: draw / view today’s 3 cards
 - Collection: cards you’ve unlocked via daily draws
 - Catalog: browse ~25 Selangor spots (signed-out OK)
-- Sign in with Google to save draws to Firestore
+- Guest mode: signed-out visitors can draw and collect too; progress is saved in `localStorage` (`hikeseeker.guest.v1`) and merged into Firestore (transactional set-union, no duplicates) on Google sign-in
+- Sign in with Google to back up and sync draws in Firestore
+- "Share today's draw" (native share sheet with a generated 1200×630 PNG when supported, clipboard fallback + toast) and "Save image"
+- Open Graph / Twitter Card meta tags with `public/og-image.png`
 - Card foil & tilt UI adapted from [simeydotme/pokemon-cards-css](https://github.com/simeydotme/pokemon-cards-css) techniques (CSS transforms, gradients, blend-modes)
 - Tap a card for an in-app detail panel (Google Maps embed + trail info)
 - Optional Maps Static API thumbnails when `VITE_GOOGLE_MAPS_API_KEY` is set
@@ -27,6 +30,7 @@ npm run dev
 
 ```bash
 npm run build   # must pass
+npm test        # unit tests for guest storage + sign-in merge (node:test)
 npm run preview
 ```
 
