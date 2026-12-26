@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import type { User } from 'firebase/auth';
 import { CardsThree } from '@phosphor-icons/react';
+import { GuestBanner } from '../components/GuestBanner';
 import type { HikeCard, UserDoc } from '../types';
 import { HikeCardView } from '../components/HikeCard';
 import {
@@ -8,7 +9,6 @@ import {
   type CardPhase,
 } from '../components/DrawRevealStage';
 import { klToday } from '../lib/klDate';
-import { drawForDate } from '../lib/draw';
 
 interface Props {
   catalog: HikeCard[];
@@ -86,11 +86,6 @@ export function Home({
 
   async function handleDraw() {
     setErr(null);
-    if (!user) {
-      const guest = drawForDate(catalog, today, 3).map((c) => c.id);
-      startRitual(guest);
-      return;
-    }
     setBusy(true);
     try {
       const ids = await onDraw();
@@ -134,6 +129,7 @@ export function Home({
 
   const inRitual = mode.kind === 'ritual';
   const showStaticRow = !inRitual && doneCards.length > 0;
+  const canTryGuest = !user && !alreadyDrawn && !inRitual;
 
   return (
     <section className="hs-page">
@@ -146,20 +142,13 @@ export function Home({
       </div>
 
       {!user && (
-        <div className="hs-banner">
-          <p>
-            Browse freely. <strong>Sign in</strong> to save today&apos;s draw to your
-            collection. Guests can preview the daily set (not saved).
-          </p>
-          <button
-            type="button"
-            className="hs-btn hs-btn--primary"
-            onClick={onSignIn}
-            disabled={!firebaseConfigured}
-          >
-            Sign in with Google
-          </button>
-        </div>
+        <GuestBanner
+          onSignIn={onSignIn}
+          firebaseConfigured={firebaseConfigured}
+          ownedCount={userData?.ownedCardIds.length ?? 0}
+          showTryGuest={canTryGuest}
+          onTryGuest={() => void handleDraw()}
+        />
       )}
 
       {!inRitual && (
@@ -168,23 +157,19 @@ export function Home({
             type="button"
             className="hs-btn hs-btn--primary"
             onClick={handleDraw}
-            disabled={busy || (user ? alreadyDrawn : false)}
+            disabled={busy || alreadyDrawn}
           >
             {busy
               ? 'Drawing…'
               : alreadyDrawn
                 ? 'Drawn for today'
-                : user
-                  ? "Draw today's 3 cards"
-                  : "Preview today's draw"}
+                : "Draw today's 3 cards"}
           </button>
           {alreadyDrawn && (
             <span className="hs-muted">
-              Saved · reopen anytime today for the same set
+              {user ? 'Saved' : 'Saved on this device'} · reopen anytime today for
+              the same set
             </span>
-          )}
-          {!user && doneCards.length > 0 && (
-            <span className="hs-muted">Preview only - sign in to collect</span>
           )}
           {(alreadyDrawn || mode.kind === 'done') && doneCards.length > 0 && (
             <button

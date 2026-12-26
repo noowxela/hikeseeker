@@ -12,3 +12,4 @@ Before claiming a UI change is done, prove it with `.cursor/skills/verify-hikese
 | Lint passes | `npm run lint` (oxlint), run in CI |
 | The "today" date is the Asia/Kuala_Lumpur calendar date | Use `klToday()` from `src/lib/klDate.ts` (review only; not machine-checked) |
 | Signed-in Firebase flows are not verified by the local verification stand-in | Say so in the PR when a change touches them (review only) |
+| Guest storage parse/merge stays covered by unit tests | `npm test` (`tests/guestStore.test.ts`) |

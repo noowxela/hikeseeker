@@ -1,8 +1,9 @@
 import { useMemo } from 'react';
 import type { User } from 'firebase/auth';
-import { Mountains, SignIn } from '@phosphor-icons/react';
+import { Mountains } from '@phosphor-icons/react';
 import type { HikeCard, UserDoc } from '../types';
 import { HikeCardView } from '../components/HikeCard';
+import { GuestBanner } from '../components/GuestBanner';
 
 interface Props {
   catalog: HikeCard[];
@@ -26,42 +27,25 @@ export function Collection({
     return catalog.filter((c) => ids.has(c.id));
   }, [catalog, userData]);
 
-  if (!user) {
-    return (
-      <section className="hs-page">
-        <h1>Your collection</h1>
-        <p className="hs-page-lead">
-          Sign in to save daily draws into a solo collection.
-        </p>
-        <div className="hs-empty">
-          <span className="hs-empty__icon" aria-hidden>
-            <SignIn size={22} weight="duotone" />
-          </span>
-          <p className="hs-empty__title">Collection locked</p>
-          <p className="hs-empty__body">
-            Google sign-in keeps your trail cards across devices.
-          </p>
-          <button
-            type="button"
-            className="hs-btn hs-btn--primary"
-            onClick={onSignIn}
-            disabled={!firebaseConfigured}
-          >
-            Sign in with Google
-          </button>
-        </div>
-      </section>
-    );
-  }
-
   return (
     <section className="hs-page">
       <h1>Your collection</h1>
+      {!user && (
+        <GuestBanner
+          onSignIn={onSignIn}
+          firebaseConfigured={firebaseConfigured}
+          ownedCount={owned.length}
+        />
+      )}
       <div className="hs-progress">
         <span className="hs-progress__num">
           {owned.length}/{catalog.length}
         </span>
-        <span className="hs-progress__label">cards owned · solo collection</span>
+        <span className="hs-progress__label">
+          {user
+            ? 'cards owned · solo collection'
+            : 'cards owned · guest, saved on this device'}
+        </span>
       </div>
       {owned.length === 0 ? (
         <div className="hs-empty">

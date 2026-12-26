@@ -6,7 +6,7 @@ This directory is the maintained source for verifying the user-facing behaviour 
 
 - Launch an isolated instance with `.cursor/skills/verify-hikeseeker/scripts/verify-web.cjs launch` (production build served by `vite preview`, default port 4611).
 - Run `verify-web.cjs doctor` and require `"ok": true`.
-- No `.env.local`: the app runs signed-out ("Firebase not configured"). This is the stand-in for signed-in Firebase flows.
+- No `.env.local`: the app runs signed-out guest mode ("Firebase not configured", nav label `Guest`). This is the stand-in for signed-in Firebase flows.
 - The catalog `src/data/selangor-hikes.json` has 26 hikes. Today's draw is 3 unique hikes, fixed per Asia/Kuala_Lumpur date.
 - Never drive an instance that this verification run did not start.
 
@@ -31,7 +31,8 @@ Each feature file starts with an H1 title and one paragraph describing the user-
 
 ## Features
 
-- [Daily draw](./daily-draw.md) covers previewing today's 3 cards through the one-by-one flip ritual, replaying, and what a reload does when signed out.
+- [Daily draw](./daily-draw.md) covers drawing today's 3 cards through the one-by-one flip ritual, replaying, and what a reload does in guest mode.
 - [Card details](./card-details.md) covers opening a card's detail dialog with trail info and the map, and closing it.
 - [Catalog search and filter](./catalog.md) covers browsing all hikes, searching by name or district, filtering by rarity, and the empty state.
-- [Collection (signed out)](./collection.md) covers the locked collection shown to signed-out visitors.
+- [Collection (guest)](./collection.md) covers the guest collection stored on this device.
+- [Social preview](./og-preview.md) covers Open Graph / Twitter Card tags and the 1200×630 preview image.
