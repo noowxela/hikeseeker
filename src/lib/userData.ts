@@ -1,12 +1,14 @@
 import {
   doc,
   getDoc,
+  runTransaction,
   setDoc,
   updateDoc,
   type Firestore,
 } from 'firebase/firestore';
 import type { User } from 'firebase/auth';
 import type { UserDoc } from '../types';
+import { mergeGuestIntoCloud, type GuestDoc } from './guestStore';
 
 const emptyUser = (): UserDoc => ({
   ownedCardIds: [],
@@ -68,5 +70,42 @@ export async function mergeOwned(
   await updateDoc(doc(db, 'users', uid), {
     ownedCardIds,
     updatedAt: new Date().toISOString(),
+  });
+}
+
+/**
+ * Merge a guest's localStorage progress into users/{uid} inside a transaction,
+ * so a concurrent draw on another device is not overwritten. Returns the
+ * resulting doc. Callers clear the guest storage only after this resolves.
+ * Firestore rules still require request.auth.uid == uid.
+ */
+export async function mergeGuestDoc(
+  db: Firestore,
+  user: User,
+  guest: GuestDoc,
+): Promise<UserDoc> {
+  const ref = doc(db, 'users', user.uid);
+  return runTransaction(db, async (tx) => {
+    const snap = await tx.get(ref);
+    const data = (snap.exists() ? snap.data() : {}) as Partial<UserDoc>;
+    const cloud: UserDoc = {
+      ownedCardIds: data.ownedCardIds ?? [],
+      lastDrawDate: data.lastDrawDate ?? null,
+      lastDrawIds: data.lastDrawIds ?? [],
+      displayName: data.displayName ?? user.displayName ?? undefined,
+      email: data.email ?? user.email ?? undefined,
+      updatedAt: data.updatedAt,
+    };
+    const { next, changed } = mergeGuestIntoCloud(cloud, guest);
+    if (!snap.exists() || changed) {
+      const merged: UserDoc = {
+        ...cloud,
+        ...next,
+        updatedAt: new Date().toISOString(),
+      };
+      tx.set(ref, merged, { merge: true });
+      return merged;
+    }
+    return cloud;
   });
 }

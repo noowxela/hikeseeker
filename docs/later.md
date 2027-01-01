@@ -10,7 +10,7 @@ Not in v1 — park here so the first ship stays focused.
 - GPX or AllTrails deep links per card
 
 ## Gameplay
-- Guest draw that persists in localStorage (still no cloud collection)
+- ~~Guest draw that persists in localStorage~~ (done: guest mode + merge on sign-in)
 - Rarity-weighted draws (legendary rarer than common)
 - Streaks, weekly challenges, “complete a district” badges
 - Duplicate protection across days (pity / pity-adjacent)
@@ -18,7 +18,7 @@ Not in v1 — park here so the first ship stays focused.
 
 ## Social & multiplayer
 - Multiplayer rooms / party draws
-- Share today’s draw as an image or link (Open Graph card)
+- ~~Share today’s draw as an image or link (Open Graph card)~~ (site OG / Twitter preview done; per-draw share image still open)
 - Public profile pages of owned collections
 - Leaderboards (districts completed)
 
