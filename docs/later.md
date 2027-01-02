@@ -18,14 +18,14 @@ Not in v1 — park here so the first ship stays focused.
 
 ## Social & multiplayer
 - Multiplayer rooms / party draws
-- ~~Share today’s draw as an image or link (Open Graph card)~~ (site OG / Twitter preview done; per-draw share image still open)
+- ~~Share today’s draw as an image or link (Open Graph card)~~ (site OG / Twitter preview and per-draw share image done)
 - Public profile pages of owned collections
 - Leaderboards (districts completed)
 
 ## Platform
 - GitHub Pages deploy alternative to Vercel
 - PWA / offline catalog cache
-- Native share sheet on mobile
+- ~~Native share sheet on mobile~~ (done via navigator.share, clipboard fallback)
 - i18n (Bahasa Malaysia + English)
 - Admin CMS for catalog CRUD
 

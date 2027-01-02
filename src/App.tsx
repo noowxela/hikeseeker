@@ -94,6 +94,7 @@ export default function App() {
             onDraw={ensureTodayDraw}
             firebaseConfigured={firebaseConfigured}
             onSelectCard={setSelectedCard}
+            onToast={showToast}
           />
         )}
         {!bootLoading && page === 'collection' && (

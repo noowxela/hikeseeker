@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import type { User } from 'firebase/auth';
-import { CardsThree } from '@phosphor-icons/react';
+import { CardsThree, DownloadSimple, ShareNetwork } from '@phosphor-icons/react';
 import { GuestBanner } from '../components/GuestBanner';
 import type { HikeCard, UserDoc } from '../types';
 import { HikeCardView } from '../components/HikeCard';
@@ -9,6 +9,7 @@ import {
   type CardPhase,
 } from '../components/DrawRevealStage';
 import { klToday } from '../lib/klDate';
+import { downloadBlob, renderShareImage, shareDraw } from '../lib/share';
 
 interface Props {
   catalog: HikeCard[];
@@ -18,6 +19,7 @@ interface Props {
   onDraw: () => Promise<string[]>;
   firebaseConfigured: boolean;
   onSelectCard: (card: HikeCard) => void;
+  onToast: (message: string) => void;
 }
 
 type Mode =
@@ -39,11 +41,14 @@ export function Home({
   onDraw,
   firebaseConfigured,
   onSelectCard,
+  onToast,
 }: Props) {
   const today = klToday();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [mode, setMode] = useState<Mode>({ kind: 'idle' });
+  const [sharing, setSharing] = useState(false);
+  const [savingImage, setSavingImage] = useState(false);
 
   const savedIds =
     userData?.lastDrawDate === today ? userData.lastDrawIds : null;
@@ -94,6 +99,35 @@ export function Home({
       setErr(e instanceof Error ? e.message : 'Draw failed');
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function handleShare() {
+    if (doneCards.length === 0) return;
+    setSharing(true);
+    try {
+      const outcome = await shareDraw(today, doneCards);
+      if (outcome === 'shared') onToast("Shared today's draw");
+      else if (outcome === 'copied') onToast("Copied today's draw to clipboard");
+      else if (outcome === 'failed') onToast('Could not share or copy');
+    } finally {
+      setSharing(false);
+    }
+  }
+
+  async function handleSaveImage() {
+    if (doneCards.length === 0) return;
+    setSavingImage(true);
+    try {
+      const blob = await renderShareImage(today, doneCards);
+      if (!blob) {
+        onToast('Could not create image');
+        return;
+      }
+      downloadBlob(blob, `hikeseeker-${today}.png`);
+      onToast("Saved today's draw as PNG");
+    } finally {
+      setSavingImage(false);
     }
   }
 
@@ -179,6 +213,30 @@ export function Home({
             >
               Replay reveal
             </button>
+          )}
+          {doneCards.length > 0 && (
+            <>
+              <button
+                type="button"
+                className="hs-btn"
+                onClick={() => void handleShare()}
+                disabled={sharing}
+                data-testid="share-today"
+              >
+                <ShareNetwork size={18} weight="duotone" aria-hidden />
+                {sharing ? 'Preparing…' : "Share today's draw"}
+              </button>
+              <button
+                type="button"
+                className="hs-btn hs-btn--ghost"
+                onClick={() => void handleSaveImage()}
+                disabled={savingImage}
+                data-testid="save-share-image"
+              >
+                <DownloadSimple size={18} weight="duotone" aria-hidden />
+                {savingImage ? 'Saving…' : 'Save image'}
+              </button>
+            </>
           )}
         </div>
       )}
