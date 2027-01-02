@@ -36,3 +36,4 @@ Each feature file starts with an H1 title and one paragraph describing the user-
 - [Catalog search and filter](./catalog.md) covers browsing all hikes, searching by name or district, filtering by rarity, and the empty state.
 - [Collection (guest)](./collection.md) covers the guest collection stored on this device.
 - [Social preview](./og-preview.md) covers Open Graph / Twitter Card tags and the 1200×630 preview image.
+- [Share today's draw](./share-draw.md) covers the share and save-image actions after a completed daily draw.

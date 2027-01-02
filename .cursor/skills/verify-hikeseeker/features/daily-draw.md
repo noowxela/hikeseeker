@@ -7,7 +7,7 @@ The Today page lets a visitor reveal today's 3 unique Selangor trail cards one b
 - `draw-start` starts the ritual from `Draw today's 3 cards`, or from `Try as Guest` on Today before the first guest draw.
 - `draw-flip` flips the face-down card and shows the trail after the mosaic clears.
 - `draw-next` moves to the next card with `Next card`, and finishes with `Done` on card 3.
-- `draw-result` shows the 3 revealed cards in a row with `Replay reveal`.
+- `draw-result` shows the 3 revealed cards in a row with `Replay reveal`, `Share today's draw`, and `Save image`.
 - `draw-replay` replays the ritual for the same 3 cards.
 - `draw-reload` (guest): reloading keeps the same 3 cards and the button reads `Drawn for today`.
 
